@@ -1,0 +1,25 @@
+# Build outputs and Visual Studio temporary files
+bin/
+Debug/
+Release/
+x64/
+Win32/
+.vs/
+*.obj
+*.exe
+*.pdb
+*.ilk
+*.idb
+*.ipdb
+*.iobj
+*.tlog
+*.log
+*.user
+*.suo
+*.sdf
+*.opensdf
+*.VC.db
+ipch/
+
+# Note: Common/glut32.dll and Common/glut32.lib are intentionally tracked
+# because they are required to build and run the GLUT projects.
