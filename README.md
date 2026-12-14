@@ -2,6 +2,9 @@
 
 Modular C++17 / OpenGL / GLUT implementation of **Problem 1 (Circle Rasterization)**, **Problem 2 (Best-Fit Circle)**, and **Extra Credit (Best-Fit Ellipse)** with zero external math/fitting libraries.
 
+- **Interactive Web Demo (GitHub Pages)**: https://srishti-2005.github.io/Articulus-Surgical/
+- **Repository**: https://github.com/Srishti-2005/Articulus-Surgical
+
 ## Project Structure
 
 ```text

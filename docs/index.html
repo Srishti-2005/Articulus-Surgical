@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Articulus Surgical — C++ Assignment Interactive Demo</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --muted: #656d76;
+      --blue: #005aff;
+      --red: #dc1919;
+      --accent: #0969da;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+    }
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .nav-links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.9rem;
+      margin-left: 16px;
+      font-weight: 500;
+    }
+    .nav-links a:hover { text-decoration: underline; }
+    main {
+      max-width: 1040px;
+      margin: 24px auto;
+      padding: 0 20px 40px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      padding: 9px 16px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(320px, 600px) 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+    .canvas-card, .panel-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      max-width: 600px;
+      aspect-ratio: 1 / 1;
+      border: 1px solid #e1e4e8;
+      border-radius: 6px;
+      background: #fff;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .status-bar {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: #f3f4f6;
+      color: #374151;
+      min-height: 36px;
+    }
+    .status-bar.error {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+    .panel-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+    }
+    .panel-card p, .panel-card li {
+      font-size: 0.9rem;
+      color: #3b434b;
+    }
+    .panel-card ul {
+      padding-left: 18px;
+      margin: 8px 0 14px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f6f8fa;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn:hover { filter: brightness(0.96); }
+    .legend {
+      display: grid;
+      gap: 6px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #eaeef2;
+      font-size: 0.85rem;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .line-swatch {
+      width: 20px;
+      height: 0;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>Articulus Surgical — Software Engineer (C++) Assignment</h1>
+        <p class="subtitle">Interactive web simulation matching the C++17 / OpenGL / GLUT implementation</p>
+      </div>
+      <nav class="nav-links">
+        <a href="https://github.com/Srishti-2005/Articulus-Surgical" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="https://github.com/Srishti-2005/Articulus-Surgical/blob/main/Documentation/Algorithm_Explanation.md" target="_blank" rel="noopener">Algorithms</a>
+        <a href="https://github.com/Srishti-2005/Articulus-Surgical/blob/main/Documentation/Testing_Report.md" target="_blank" rel="noopener">Test Report</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs">
+      <button class="tab-btn active" data-mode="p1">Problem 1: Circle Rasterization</button>
+      <button class="tab-btn" data-mode="p2">Problem 2: Best-Fit Circle</button>
+      <button class="tab-btn" data-mode="ec">Extra Credit: Best-Fit Ellipse</button>
+    </div>
+
+    <div class="workspace">
+      <div class="canvas-card">
+        <canvas id="gridCanvas" width="600" height="600"></canvas>
+        <div id="statusBar" class="status-bar">Click and drag on the canvas to draw a circle.</div>
+      </div>
+
+      <div class="panel-card">
+        <h2 id="panelTitle">Problem 1 — Circle Rasterization</h2>
+        <p id="panelDesc"></p>
+        <ul id="panelControls"></ul>
+
+        <div id="actionButtons" class="actions"></div>
+
+        <div id="presetButtons" class="actions"></div>
+
+        <div class="legend" id="legendBox"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const ROWS = 20;
+      const COLS = 20;
+      const MARGIN_RATIO = 0.10;
+      const HIT_RATIO = 0.45;
+
+      const canvas = document.getElementById("gridCanvas");
+      const ctx = canvas.getContext("2d");
+      const statusBar = document.getElementById("statusBar");
+      const panelTitle = document.getElementById("panelTitle");
+      const panelDesc = document.getElementById("panelDesc");
+      const panelControls = document.getElementById("panelControls");
+      const actionButtons = document.getElementById("actionButtons");
+      const presetButtons = document.getElementById("presetButtons");
+      const legendBox = document.getElementById("legendBox");
+
+      let mode = "p1"; // 'p1' | 'p2' | 'ec'
+      let selected = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+
+      // Problem 1 state
+      let isDragging = false;
+      let p1CenterGrid = { x: 0, y: 0 };
+      let p1RadiusGrid = 0;
+      let p1Result = null;
+
+      // Problem 2 / Extra Credit state
+      let p2Circle = null;
+      let ecEllipse = null;
+
+      // Layout mapping (mirrors Common/CoordinateMapper.cpp)
+      function getLayout() {
+        const w = canvas.width;
+        const h = canvas.height;
+        const margin = Math.min(w, h) * MARGIN_RATIO;
+        const usableW = Math.max(1, w - 2 * margin);
+        const usableH = Math.max(1, h - 2 * margin);
+        const spacing = Math.min(usableW / (COLS - 1), usableH / (ROWS - 1));
+        const originX = (w - spacing * (COLS - 1)) * 0.5;
+        const originY = (h - spacing * (ROWS - 1)) * 0.5;
+        return { spacing, originX, originY };
+      }
+
+      function gridToCanvas(pt) {
+        const { spacing, originX, originY } = getLayout();
+        return { x: originX + pt.x * spacing, y: originY + pt.y * spacing };
+      }
+
+      function canvasToGrid(pt) {
+        const { spacing, originX, originY } = getLayout();
+        return { x: (pt.x - originX) / spacing, y: (pt.y - originY) / spacing };
+      }
+
+      function dist(a, b) {
+        return Math.hypot(a.x - b.x, a.y - b.y);
+      }
+
+      function clearGrid() {
+        for (let r = 0; r < ROWS; r++) {
+          selected[r].fill(false);
+        }
+      }
+
+      function getSelectedPoints() {
+        const pts = [];
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            if (selected[r][c]) pts.push({ x: c, y: r });
+          }
+        }
+        return pts;
+      }
+
+      function findNearestGridPoint(canvasPt) {
+        const { spacing } = getLayout();
+        const g = canvasToGrid(canvasPt);
+        const col = Math.max(0, Math.min(COLS - 1, Math.round(g.x)));
+        const row = Math.max(0, Math.min(ROWS - 1, Math.round(g.y)));
+        const cand = gridToCanvas({ x: col, y: row });
+        if (dist(canvasPt, cand) <= HIT_RATIO * spacing) {
+          return { row, col };
+        }
+        return null;
+      }
+
+      function setStatus(msg, isError = false) {
+        statusBar.textContent = msg;
+        statusBar.classList.toggle("error", isError);
+      }
+
+      // Linear solver with partial pivoting (mirrors Common/GeometryUtils.cpp)
+      function solveLinearSystem(a, b, pivotTol = 1e-10) {
+        const n = a.length;
+        let maxAbs = 0;
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (!Number.isFinite(a[r][c])) return null;
+            maxAbs = Math.max(maxAbs, Math.abs(a[r][c]));
+          }
+          if (!Number.isFinite(b[r])) return null;
+        }
+        if (maxAbs <= 0) return null;
+        const minPivot = pivotTol * maxAbs;
+
+        for (let col = 0; col < n; col++) {
+          let pivotRow = col;
+          let bestAbs = Math.abs(a[col][col]);
+          for (let row = col + 1; row < n; row++) {
+            const v = Math.abs(a[row][col]);
+            if (v > bestAbs) {
+              bestAbs = v;
+              pivotRow = row;
+            }
+          }
+          if (bestAbs <= minPivot) return null;
+          if (pivotRow !== col) {
+            [a[col], a[pivotRow]] = [a[pivotRow], a[col]];
+            [b[col], b[pivotRow]] = [b[pivotRow], b[col]];
+          }
+          const diag = a[col][col];
+          for (let row = col + 1; row < n; row++) {
+            const f = a[row][col] / diag;
+            if (f === 0) continue;
+            a[row][col] = 0;
+            for (let k = col + 1; k < n; k++) a[row][k] -= f * a[col][k];
+            b[row] -= f * b[col];
+          }
+        }
+
+        const x = Array(n).fill(0);
+        for (let i = n - 1; i >= 0; i--) {
+          let rhs = b[i];
+          for (let j = i + 1; j < n; j++) rhs -= a[i][j] * x[j];
+          if (Math.abs(a[i][i]) <= minPivot) return null;
+          x[i] = rhs / a[i][i];
+          if (!Number.isFinite(x[i])) return null;
+        }
+        return x;
+      }
+
+      // 3x3 cyclic Jacobi eigensolver (mirrors Common/GeometryUtils.cpp)
+      function jacobiEigenSymmetric3x3(mat) {
+        const a = mat.map(row => row.slice());
+        const V = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+        let maxAbs = 0;
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) maxAbs = Math.max(maxAbs, Math.abs(a[r][c]));
+        }
+        const tol = (maxAbs > 0 ? 1e-14 * maxAbs : 1e-14);
+
+        for (let sweep = 0; sweep < 50; sweep++) {
+          let p = 0, q = 1, largest = Math.abs(a[0][1]);
+          if (Math.abs(a[0][2]) > largest) { p = 0; q = 2; largest = Math.abs(a[0][2]); }
+          if (Math.abs(a[1][2]) > largest) { p = 1; q = 2; largest = Math.abs(a[1][2]); }
+          if (largest <= tol) break;
+
+          const app = a[p][p], aqq = a[q][q], apq = a[p][q];
+          const tau = (aqq - app) / (2 * apq);
+          const t = tau >= 0
+            ? 1 / (tau + Math.sqrt(1 + tau * tau))
+            : -1 / (-tau + Math.sqrt(1 + tau * tau));
+          const c = 1 / Math.sqrt(1 + t * t);
+          const s = t * c;
+
+          a[p][p] = app - t * apq;
+          a[q][q] = aqq + t * apq;
+          a[p][q] = 0;
+          a[q][p] = 0;
+
+          for (let r = 0; r < 3; r++) {
+            if (r === p || r === q) continue;
+            const arp = a[r][p], arq = a[r][q];
+            a[r][p] = c * arp - s * arq;
+            a[p][r] = a[r][p];
+            a[r][q] = s * arp + c * arq;
+            a[q][r] = a[r][q];
+          }
+          for (let r = 0; r < 3; r++) {
+            const vrp = V[r][p], vrq = V[r][q];
+            V[r][p] = c * vrp - s * vrq;
+            V[r][q] = s * vrp + c * vrq;
+          }
+        }
+        return { eigenvalues: [a[0][0], a[1][1], a[2][2]], eigenvectors: V };
+      }
+
+      // Problem 1: Octant-partitioned grid crossing rasterization
+      function rasterizeCircle(center, radius) {
+        clearGrid();
+        if (radius <= 1e-6) return { hasCircle: false, hasBounds: false, count: 0 };
+
+        const rSq = radius * radius;
+        for (let row = 0; row < ROWS; row++) {
+          const dy = row - center.y;
+          const absDy = Math.abs(dy);
+          if (absDy > radius) continue;
+          const dx = Math.sqrt(Math.max(0, rSq - dy * dy));
+          if (dx + 0.5 < absDy) continue;
+          const cR = Math.round(center.x + dx);
+          const cL = Math.round(center.x - dx);
+          if (cR >= 0 && cR < COLS) selected[row][cR] = true;
+          if (cL >= 0 && cL < COLS) selected[row][cL] = true;
+        }
+        for (let col = 0; col < COLS; col++) {
+          const dx = col - center.x;
+          const absDx = Math.abs(dx);
+          if (absDx > radius) continue;
+          const dy = Math.sqrt(Math.max(0, rSq - dx * dx));
+          if (dy + 0.5 < absDx) continue;
+          const rB = Math.round(center.y + dy);
+          const rT = Math.round(center.y - dy);
+          if (rB >= 0 && rB < ROWS) selected[rB][col] = true;
+          if (rT >= 0 && rT < ROWS) selected[rT][col] = true;
+        }
+
+        let pts = getSelectedPoints();
+        if (pts.length === 0) {
+          let bestErr = Infinity;
+          for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+              bestErr = Math.min(bestErr, Math.abs(dist(center, { x: c, y: r }) - radius));
+            }
+          }
+          if (bestErr <= 0.75) {
+            for (let r = 0; r < ROWS; r++) {
+              for (let c = 0; c < COLS; c++) {
+                const err = Math.abs(dist(center, { x: c, y: r }) - radius);
+                if (err <= bestErr + 1e-9) selected[r][c] = true;
+              }
+            }
+            pts = getSelectedPoints();
+          }
+        }
+
+        if (pts.length === 0) {
+          return { hasCircle: true, hasBounds: false, count: 0 };
+        }
+        let innerRadius = Infinity, outerRadius = 0;
+        for (const pt of pts) {
+          const d = dist(center, pt);
+          innerRadius = Math.min(innerRadius, d);
+          outerRadius = Math.max(outerRadius, d);
+        }
+        return { hasCircle: true, hasBounds: true, count: pts.length, innerRadius, outerRadius };
+      }
+
+      // Problem 2: Kasa + Levenberg-Marquardt Best-Fit Circle
+      function fitBestCircle(points) {
+        if (points.length < 3) {
+          return { success: false, message: "Insufficient points: select at least 3 non-collinear points." };
+        }
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        let sumX = 0, sumY = 0;
+        for (const p of points) {
+          minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+          minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+          sumX += p.x; sumY += p.y;
+        }
+        const span = Math.hypot(maxX - minX, maxY - minY);
+        const mx = sumX / points.length, my = sumY / points.length;
+
+        let suu = 0, suv = 0, svv = 0, su = 0, sv = 0;
+        let suuu = 0, suvv = 0, svvv = 0, svuu = 0, sRadSq = 0;
+        const centered = points.map(p => {
+          const u = p.x - mx, v = p.y - my;
+          const u2 = u * u, v2 = v * v;
+          su += u; sv += v;
+          suu += u2; suv += u * v; svv += v2;
+          suuu += u2 * u; suvv += u * v2;
+          svvv += v2 * v; svuu += v * u2;
+          sRadSq += u2 + v2;
+          return { x: u, y: v };
+        });
+
+        const covDet = suu * svv - suv * suv;
+        const covTrace = suu + svv;
+        if (covTrace <= 0 || covDet <= 1e-10 * covTrace * covTrace) {
+          return { success: false, message: "Collinear or degenerate points: cannot fit a unique circle." };
+        }
+
+        const coeffs = solveLinearSystem(
+          [[suu, suv, su], [suv, svv, sv], [su, sv, points.length]],
+          [-(suuu + suvv), -(svuu + svvv), -sRadSq]
+        );
+        if (!coeffs) {
+          return { success: false, message: "Singular system: points are collinear or poorly conditioned." };
+        }
+
+        let cx = -0.5 * coeffs[0], cy = -0.5 * coeffs[1];
+        const rSq = 0.25 * (coeffs[0] * coeffs[0] + coeffs[1] * coeffs[1]) - coeffs[2];
+        if (!Number.isFinite(rSq) || rSq <= 0) {
+          return { success: false, message: "Invalid circle fit: radius squared is non-positive." };
+        }
+        let r = Math.sqrt(rSq);
+        if (r > 1e4 * span) {
+          return { success: false, message: "Points are nearly collinear: fitted circle radius is unstable." };
+        }
+
+        const cost = (ax, ay, ar) => centered.reduce((acc, p) => {
+          const e = Math.hypot(p.x - ax, p.y - ay) - ar;
+          return acc + e * e;
+        }, 0);
+
+        let currCost = cost(cx, cy, r);
+        let lambda = 1e-3;
+        for (let iter = 0; iter < 20; iter++) {
+          const jtj = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+          const rhs = [0, 0, 0];
+          for (const p of centered) {
+            const dx = p.x - cx, dy = p.y - cy;
+            const d = Math.hypot(dx, dy);
+            if (d <= 1e-12) continue;
+            const err = d - r;
+            const j = [-dx / d, -dy / d, -1];
+            for (let a = 0; a < 3; a++) {
+              rhs[a] -= j[a] * err;
+              for (let b = 0; b < 3; b++) jtj[a][b] += j[a] * j[b];
+            }
+          }
+          for (let k = 0; k < 3; k++) jtj[k][k] += lambda * Math.max(1, jtj[k][k]);
+          const delta = solveLinearSystem(jtj, rhs, 1e-12);
+          if (!delta) break;
+          const ncx = cx + delta[0], ncy = cy + delta[1], nr = r + delta[2];
+          if (nr <= 0 || !Number.isFinite(nr)) { lambda *= 10; continue; }
+          const nextCost = cost(ncx, ncy, nr);
+          if (nextCost <= currCost) {
+            cx = ncx; cy = ncy; r = nr; currCost = nextCost;
+            lambda = Math.max(1e-9, lambda * 0.3);
+            if (Math.hypot(delta[0], delta[1], delta[2]) < 1e-10) break;
+          } else {
+            lambda *= 10;
+          }
+        }
+
+        return {
+          success: true,
+          center: { x: mx + cx, y: my + cy },
+          radius: r,
+          rms: Math.sqrt(currCost / points.length)
+        };
+      }
+
+      // Extra Credit: Halir-Flusser (1998) Direct Least-Squares Ellipse Fitting
+      function fitBestEllipse(points) {
+        if (points.length < 5) {
+          return { success: false, message: "Insufficient points: select at least 5 non-collinear points for an ellipse." };
+        }
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        let sumX = 0, sumY = 0;
+        for (const p of points) {
+          minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+          minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+          sumX += p.x; sumY += p.y;
+        }
+        const rawSpan = Math.hypot(maxX - minX, maxY - minY);
+        const mx = sumX / points.length, my = sumY / points.length;
+
+        let sumRadSq = 0;
+        for (const p of points) sumRadSq += (p.x - mx) ** 2 + (p.y - my) ** 2;
+        const scale = Math.sqrt(sumRadSq / points.length);
+        if (!Number.isFinite(scale) || scale <= 1e-9) {
+          return { success: false, message: "Degenerate point distribution." };
+        }
+
+        const s1 = [[0,0,0],[0,0,0],[0,0,0]];
+        const s2 = [[0,0,0],[0,0,0],[0,0,0]];
+        const s3 = [[0,0,0],[0,0,0],[0,0,0]];
+        for (const p of points) {
+          const u = (p.x - mx) / scale, v = (p.y - my) / scale;
+          const d1 = [u * u, u * v, v * v];
+          const d2 = [u, v, 1];
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 3; c++) {
+              s1[r][c] += d1[r] * d1[c];
+              s2[r][c] += d1[r] * d2[c];
+              s3[r][c] += d2[r] * d2[c];
+            }
+          }
+        }
+
+        const covDet = s3[0][0] * s3[1][1] - s3[0][1] * s3[0][1];
+        const covTrace = s3[0][0] + s3[1][1];
+        if (covTrace <= 0 || covDet <= 1e-10 * covTrace * covTrace) {
+          return { success: false, message: "Collinear points cannot form a unique ellipse." };
+        }
+
+        const s3Inv = [[0,0,0],[0,0,0],[0,0,0]];
+        for (let col = 0; col < 3; col++) {
+          const rhs = [0, 0, 0];
+          rhs[col] = 1;
+          const sol = solveLinearSystem(s3.map(r => r.slice()), rhs);
+          if (!sol) return { success: false, message: "Degenerate point layout." };
+          for (let r = 0; r < 3; r++) s3Inv[r][col] = sol[r];
+        }
+
+        const tMat = [[0,0,0],[0,0,0],[0,0,0]];
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            let sum = 0;
+            for (let k = 0; k < 3; k++) sum += s3Inv[r][k] * s2[c][k];
+            tMat[r][c] = -sum;
+          }
+        }
+
+        const mMat = [[0,0,0],[0,0,0],[0,0,0]];
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            let sum = s1[r][c];
+            for (let k = 0; k < 3; k++) sum += s2[r][k] * tMat[k][c];
+            mMat[r][c] = sum;
+          }
+        }
+        for (let r = 0; r < 3; r++) {
+          for (let c = r + 1; c < 3; c++) {
+            const avg = 0.5 * (mMat[r][c] + mMat[c][r]);
+            mMat[r][c] = avg; mMat[c][r] = avg;
+          }
+        }
+
+        const eigM = jacobiEigenSymmetric3x3(mMat);
+        const maxEvalM = Math.max(...eigM.eigenvalues, 0);
+        if (maxEvalM <= 0) return { success: false, message: "Degenerate scatter matrix." };
+        const zeroTol = 1e-10 * maxEvalM;
+        const zeroIndices = eigM.eigenvalues.map((v, i) => v <= zeroTol ? i : -1).filter(i => i >= 0);
+
+        let a1 = null;
+        if (zeroIndices.length >= 2) {
+          return { success: false, message: "Degenerate point configuration (parallel lines / multiple conics)." };
+        } else if (zeroIndices.length === 1) {
+          const idx = zeroIndices[0];
+          const cand = [0, 1, 2].map(r => eigM.eigenvectors[r][idx]);
+          const disc = 4 * cand[0] * cand[2] - cand[1] * cand[1];
+          const normSq = cand[0] ** 2 + cand[1] ** 2 + cand[2] ** 2;
+          if (disc <= 1e-10 * normSq) {
+            return { success: false, message: "Selected points lie on a non-elliptic conic (parabola/hyperbola)." };
+          }
+          a1 = cand;
+        } else {
+          const W = [[0,0,0],[0,0,0],[0,0,0]];
+          for (let c = 0; c < 3; c++) {
+            const invSqrt = 1 / Math.sqrt(eigM.eigenvalues[c]);
+            for (let r = 0; r < 3; r++) W[r][c] = eigM.eigenvectors[r][c] * invSqrt;
+          }
+          const c1W = [
+            [0, 1, 2].map(c => 2 * W[2][c]),
+            [0, 1, 2].map(c => -W[1][c]),
+            [0, 1, 2].map(c => 2 * W[0][c])
+          ];
+          const kMat = [[0,0,0],[0,0,0],[0,0,0]];
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 3; c++) {
+              let sum = 0;
+              for (let k = 0; k < 3; k++) sum += W[k][r] * c1W[k][c];
+              kMat[r][c] = sum;
+            }
+          }
+          for (let r = 0; r < 3; r++) {
+            for (let c = r + 1; c < 3; c++) {
+              const avg = 0.5 * (kMat[r][c] + kMat[c][r]);
+              kMat[r][c] = avg; kMat[c][r] = avg;
+            }
+          }
+          const eigK = jacobiEigenSymmetric3x3(kMat);
+          let bestEval = -Infinity;
+          for (let k = 0; k < 3; k++) {
+            if (eigK.eigenvalues[k] <= 0) continue;
+            const cand = [0, 1, 2].map(r => W[r][0] * eigK.eigenvectors[0][k] + W[r][1] * eigK.eigenvectors[1][k] + W[r][2] * eigK.eigenvectors[2][k]);
+            const disc = 4 * cand[0] * cand[2] - cand[1] * cand[1];
+            const normSq = cand[0] ** 2 + cand[1] ** 2 + cand[2] ** 2;
+            if (disc > 1e-12 * normSq && eigK.eigenvalues[k] > bestEval) {
+              bestEval = eigK.eigenvalues[k];
+              a1 = cand;
+            }
+          }
+        }
+
+        if (!a1) return { success: false, message: "No valid ellipse satisfies the selected points." };
+
+        const a2 = [0, 1, 2].map(r => tMat[r][0] * a1[0] + tMat[r][1] * a1[1] + tMat[r][2] * a1[2]);
+        let [A, B, C] = a1;
+        let [D, E, F] = a2;
+        if (A < 0) { A = -A; B = -B; C = -C; D = -D; E = -E; F = -F; }
+        const denom = 4 * A * C - B * B;
+        if (!(denom > 0)) return { success: false, message: "Invalid conic discriminant." };
+
+        const uc = (B * E - 2 * C * D) / denom;
+        const vc = (B * D - 2 * A * E) / denom;
+        const fc = A * uc * uc + B * uc * vc + C * vc * vc + D * uc + E * vc + F;
+        if (!(-fc > 0)) return { success: false, message: "Degenerate/imaginary ellipse rejected." };
+
+        const halfB = 0.5 * B;
+        const traceHalf = 0.5 * (A + C);
+        const rad = Math.hypot(0.5 * (A - C), halfB);
+        const lamMax = traceHalf + rad;
+        const lamMin = traceHalf - rad;
+        if (!(lamMin > 0 && lamMax > 0)) return { success: false, message: "Non-positive quadratic eigenvalues." };
+
+        const semiMajor = scale * Math.sqrt(-fc / lamMin);
+        const semiMinor = scale * Math.sqrt(-fc / lamMax);
+        if (semiMajor > 1e3 * rawSpan) {
+          return { success: false, message: "Unstable ellipse fit: axes exceed conditioning bounds." };
+        }
+        let vx = lamMin - C, vy = halfB;
+        if (Math.hypot(vx, vy) < Math.hypot(halfB, lamMin - A)) {
+          vx = halfB; vy = lamMin - A;
+        }
+        return {
+          success: true,
+          center: { x: mx + scale * uc, y: my + scale * vc },
+          semiMajor,
+          semiMinor,
+          angleRad: Math.atan2(vy, vx)
+        };
+      }
+
+      // Rendering
+      function drawCirclePx(cx, cy, rPx, color, lineWidth) {
+        if (rPx <= 0.5) return;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rPx, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawEllipsePx(cx, cy, aPx, bPx, angleRad, color, lineWidth) {
+        if (aPx <= 0.5 || bPx <= 0.5) return;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, aPx, bPx, angleRad, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const { spacing } = getLayout();
+
+        // Draw 20x20 grid points
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const p = gridToCanvas({ x: c, y: r });
+            ctx.fillStyle = selected[r][c] ? "#0050f0" : "#7f7f7f";
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        if (mode === "p1") {
+          const cPx = gridToCanvas(p1CenterGrid);
+          if (isDragging) {
+            drawCirclePx(cPx.x, cPx.y, p1RadiusGrid * spacing, "#005aff", 1.8);
+          } else if (p1Result && p1Result.hasCircle) {
+            drawCirclePx(cPx.x, cPx.y, p1RadiusGrid * spacing, "#005aff", 3.2);
+            if (p1Result.hasBounds) {
+              drawCirclePx(cPx.x, cPx.y, p1Result.innerRadius * spacing, "#dc1919", 1.2);
+              drawCirclePx(cPx.x, cPx.y, p1Result.outerRadius * spacing, "#dc1919", 1.2);
+            }
+          }
+        } else if (mode === "p2" && p2Circle && p2Circle.success) {
+          const cPx = gridToCanvas(p2Circle.center);
+          drawCirclePx(cPx.x, cPx.y, p2Circle.radius * spacing, "#dc1919", 2.4);
+        } else if (mode === "ec" && ecEllipse && ecEllipse.success) {
+          const cPx = gridToCanvas(ecEllipse.center);
+          drawEllipsePx(cPx.x, cPx.y, ecEllipse.semiMajor * spacing, ecEllipse.semiMinor * spacing, ecEllipse.angleRad, "#dc1919", 2.4);
+        }
+      }
+
+      function getCanvasPoint(evt) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: (evt.clientX - rect.left) * (canvas.width / rect.width),
+          y: (evt.clientY - rect.top) * (canvas.height / rect.height)
+        };
+      }
+
+      function runProblem2Fit() {
+        const pts = getSelectedPoints();
+        const res = fitBestCircle(pts);
+        if (res.success) {
+          p2Circle = res;
+          setStatus(`Circle center=(${res.center.x.toFixed(2)}, ${res.center.y.toFixed(2)}) | R=${res.radius.toFixed(2)} | RMS=${res.rms.toFixed(3)}`);
+        } else {
+          p2Circle = null;
+          setStatus(res.message, true);
+        }
+        render();
+      }
+
+      function runExtraCreditFit() {
+        const pts = getSelectedPoints();
+        const res = fitBestEllipse(pts);
+        if (res.success) {
+          ecEllipse = res;
+          const deg = (res.angleRad * 180 / Math.PI).toFixed(1);
+          setStatus(`Ellipse c=(${res.center.x.toFixed(2)}, ${res.center.y.toFixed(2)}) a=${res.semiMajor.toFixed(2)} b=${res.semiMinor.toFixed(2)} ang=${deg}°`);
+        } else {
+          ecEllipse = null;
+          setStatus(res.message, true);
+        }
+        render();
+      }
+
+      function resetAll() {
+        clearGrid();
+        isDragging = false;
+        p1Result = null;
+        p2Circle = null;
+        ecEllipse = null;
+        if (mode === "p1") setStatus("Click and drag on the canvas to draw a circle.");
+        if (mode === "p2") setStatus("Click grid points to toggle | Press G (or button) to fit circle | C to clear.");
+        if (mode === "ec") setStatus("Click >=5 grid points to toggle | Press G (or button) to fit ellipse | C to clear.");
+        render();
+      }
+
+      function updateSidebar() {
+        actionButtons.innerHTML = "";
+        presetButtons.innerHTML = "";
+        panelControls.innerHTML = "";
+
+        if (mode === "p1") {
+          panelTitle.textContent = "Problem 1 — Circle Rasterization";
+          panelDesc.textContent = "Separates canvas pixel coordinates from the 20×20 logical grid. Centers remain un-snapped; octant-partitioned grid crossings highlight an 8-connected circumference.";
+          [
+            "Left-click and drag anywhere to set the center and radius.",
+            "Release to highlight nearest grid points in blue and draw original (thick blue) + inner/outer (thin red) circles.",
+            "Start a new drag to automatically reset the grid."
+          ].forEach(t => { const li = document.createElement("li"); li.textContent = t; panelControls.appendChild(li); });
+
+          const clr = document.createElement("button");
+          clr.className = "btn";
+          clr.textContent = "Clear Grid (C)";
+          clr.onclick = resetAll;
+          actionButtons.appendChild(clr);
+
+          legendBox.innerHTML = `
+            <div class="legend-item"><span class="swatch" style="background:#7f7f7f"></span> Unselected grid point</div>
+            <div class="legend-item"><span class="swatch" style="background:#0050f0"></span> Rasterized circumference point</div>
+            <div class="legend-item"><span class="line-swatch" style="border-top:3px solid #005aff"></span> Original circle (thick blue)</div>
+            <div class="legend-item"><span class="line-swatch" style="border-top:1.5px solid #dc1919"></span> Inner & outer bounding circles (thin red)</div>
+          `;
+        } else if (mode === "p2") {
+          panelTitle.textContent = "Problem 2 — Best-Fit Circle";
+          panelDesc.textContent = "Fits a circle using centroid-shifted Kåsa algebraic initialization refined with Levenberg–Marquardt geometric orthogonal-distance minimization.";
+          [
+            "Click grid points to toggle between gray and blue.",
+            "Press G (or click Generate) to compute the best-fit circle.",
+            "Press C (or click Clear) to reset."
+          ].forEach(t => { const li = document.createElement("li"); li.textContent = t; panelControls.appendChild(li); });
+
+          const gen = document.createElement("button");
+          gen.className = "btn primary";
+          gen.textContent = "Generate Best-Fit Circle (G)";
+          gen.onclick = runProblem2Fit;
+
+          const clr = document.createElement("button");
+          clr.className = "btn";
+          clr.textContent = "Clear Grid (C)";
+          clr.onclick = resetAll;
+          actionButtons.append(gen, clr);
+
+          const sample = document.createElement("button");
+          sample.className = "btn";
+          sample.textContent = "Load Sample Arc";
+          sample.onclick = () => {
+            resetAll();
+            [[4, 9], [5, 6], [7, 4], [10, 4], [13, 6], [14, 9], [13, 12]].forEach(([c, r]) => { selected[r][c] = true; });
+            runProblem2Fit();
+          };
+          presetButtons.appendChild(sample);
+
+          legendBox.innerHTML = `
+            <div class="legend-item"><span class="swatch" style="background:#7f7f7f"></span> Unselected grid point</div>
+            <div class="legend-item"><span class="swatch" style="background:#0050f0"></span> Selected point</div>
+            <div class="legend-item"><span class="line-swatch" style="border-top:2.5px solid #dc1919"></span> Best-fit circle</div>
+          `;
+        } else {
+          panelTitle.textContent = "Extra Credit — Best-Fit Ellipse";
+          panelDesc.textContent = "Fits a general rotated ellipse using isotropically normalized Halíř–Flusser (1998) direct least squares with a 3×3 cyclic Jacobi eigensolver enforcing 4ac - b² > 0.";
+          [
+            "Click at least 5 non-collinear grid points.",
+            "Press G (or click Generate) to fit and display the rotated ellipse.",
+            "Press C (or click Clear) to reset."
+          ].forEach(t => { const li = document.createElement("li"); li.textContent = t; panelControls.appendChild(li); });
+
+          const gen = document.createElement("button");
+          gen.className = "btn primary";
+          gen.textContent = "Generate Best-Fit Ellipse (G)";
+          gen.onclick = runExtraCreditFit;
+
+          const clr = document.createElement("button");
+          clr.className = "btn";
+          clr.textContent = "Clear Grid (C)";
+          clr.onclick = resetAll;
+          actionButtons.append(gen, clr);
+
+          const sample = document.createElement("button");
+          sample.className = "btn";
+          sample.textContent = "Load Rotated Ellipse Sample";
+          sample.onclick = () => {
+            resetAll();
+            const ang = 35 * Math.PI / 180;
+            for (let i = 0; i < 12; i++) {
+              const t = (2 * Math.PI * i) / 12;
+              const lx = 6.5 * Math.cos(t), ly = 3.0 * Math.sin(t);
+              const c = Math.round(9.5 + lx * Math.cos(ang) - ly * Math.sin(ang));
+              const r = Math.round(9.5 + lx * Math.sin(ang) + ly * Math.cos(ang));
+              if (r >= 0 && r < ROWS && c >= 0 && c < COLS) selected[r][c] = true;
+            }
+            runExtraCreditFit();
+          };
+          presetButtons.appendChild(sample);
+
+          legendBox.innerHTML = `
+            <div class="legend-item"><span class="swatch" style="background:#7f7f7f"></span> Unselected grid point</div>
+            <div class="legend-item"><span class="swatch" style="background:#0050f0"></span> Selected point</div>
+            <div class="legend-item"><span class="line-swatch" style="border-top:2.5px solid #dc1919"></span> Best-fit rotated ellipse</div>
+          `;
+        }
+      }
+
+      // Pointer / mouse events
+      canvas.addEventListener("pointerdown", evt => {
+        const pt = getCanvasPoint(evt);
+        if (mode === "p1") {
+          canvas.setPointerCapture(evt.pointerId);
+          clearGrid();
+          p1Result = null;
+          p1CenterGrid = canvasToGrid(pt);
+          p1RadiusGrid = 0;
+          isDragging = true;
+          setStatus("Dragging... release to rasterize circle.");
+          render();
+        } else {
+          const hit = findNearestGridPoint(pt);
+          if (hit) {
+            selected[hit.row][hit.col] = !selected[hit.row][hit.col];
+            p2Circle = null;
+            ecEllipse = null;
+            setStatus(`Selected: ${getSelectedPoints().length} points | Press G to fit, C to clear.`);
+            render();
+          }
+        }
+      });
+
+      canvas.addEventListener("pointermove", evt => {
+        if (mode !== "p1" || !isDragging) return;
+        const pt = getCanvasPoint(evt);
+        p1RadiusGrid = dist(p1CenterGrid, canvasToGrid(pt));
+        render();
+      });
+
+      canvas.addEventListener("pointerup", evt => {
+        if (mode !== "p1" || !isDragging) return;
+        const pt = getCanvasPoint(evt);
+        p1RadiusGrid = dist(p1CenterGrid, canvasToGrid(pt));
+        isDragging = false;
+        const { spacing } = getLayout();
+        if (p1RadiusGrid * spacing < 2) {
+          resetAll();
+          return;
+        }
+        p1Result = rasterizeCircle(p1CenterGrid, p1RadiusGrid);
+        if (p1Result.hasBounds) {
+          setStatus(`Points: ${p1Result.count} | R=${p1RadiusGrid.toFixed(2)} | R_in=${p1Result.innerRadius.toFixed(2)} | R_out=${p1Result.outerRadius.toFixed(2)}`);
+        } else {
+          setStatus(`Points: 0 (outside grid) | R=${p1RadiusGrid.toFixed(2)}`, true);
+        }
+        render();
+      });
+
+      window.addEventListener("keydown", evt => {
+        if (evt.key === "g" || evt.key === "G") {
+          if (mode === "p2") runProblem2Fit();
+          if (mode === "ec") runExtraCreditFit();
+        } else if (evt.key === "c" || evt.key === "C") {
+          resetAll();
+        }
+      });
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          mode = btn.dataset.mode;
+          updateSidebar();
+          resetAll();
+        });
+      });
+
+      updateSidebar();
+      resetAll();
+    })();
+  </script>
+</body>
+</html>
